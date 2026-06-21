@@ -85,47 +85,91 @@ listed below — anything else does not exist and will error.
 ## Timing — only inside a handler
 - cl.pause(frames)             -- yield for N server frames (5 ≈ 1 second). Defaults to 1.
 
+# Plain speech
+To SAY something out loud, send the text with NO leading slash: cl.send("hello there"). Speech is
+local (people nearby hear it). /speak does NOT say text — it sets your language (see below).
+
 # Server/client commands (send these as text with cl.send)
 There is no `cl.*` wrapper for most game actions — you trigger them by sending the command text,
-e.g. `cl.send("/think hello")`. Type them with a leading slash. (In-game `/help <command>` shows
-the exact arguments; the game's own list spells them with a backslash, e.g. `\THINK` — both
-prefixes work. The notes below are summaries; confirm argument order with `/help`.)
+e.g. cl.send("/think hello"). Use a leading slash. (In-game `/help <command>` shows exact syntax;
+the game spells them with a backslash, e.g. `\THINK` — both prefixes work.) `<>` = required,
+`[]` = optional. These descriptions are from the in-game help.
 
-Speech & thought (take text):
-  /speak <text>      say it out loud (local).        /yell <text>     speech at longer range.
-  /whisper <text>    private to a nearby player.      /think <text>    broadcast a thought.
-  /thinkto <player> <text>   private thought to one.  /thinkclan <text>  thought to your clan.
-  /thinkgroup <text> thought to your share group.     /narrate <text>  narration text.
+Speech & thought:
+  (plain text, no slash)        say it aloud to those nearby.
+  /yell <text>                  heard for a good distance.
+  /whisper <text>               only people very close hear it.
+  /speak <language>             say everything in <language> until changed; COMMON = understood by all.
+                                Does NOT affect /think, /thinkto, /ponder.
+  /ponder <text>                show what you're thinking to those near you.
+  /think <text>                 heard by everyone wearing a sunstone (requires a sunstone).
+  /thinkto <player> <text>      private thought to one player (requires a sunstone).
+  /thinkclan <text>             thought to your clan (requires a suncrystal/sungem).
+  /thinkgroup <text>            thought to your group (requires a sungem).
+  /narrate <text>               put text in a narration bubble.
+  /action <text>                put "<yourname> <text>" in an action bubble (emote).
 
-Emotes / pose (mostly self-expression):
-  /action <text>  custom emote.   /pose  strike a pose.   /ponder  ponder.   /sleep  go idle/AFK.
+Poses / status pose:
+  /pose <position> [direction]  positions: STAND SIT SEATED KNEEL LIE BOW LEANRIGHT LEANLEFT
+                                THOUGHTFUL CELEBRATE AKIMBO BLESS ANGRY SALUTE CRY SURPRISED
+                                WALKLEFT WALKRIGHT ATTACK (some take no direction).
+  /sleep                        signal you're away from keyboard.
+  /sky                          gaze skyward.
 
-Items & inventory (take an item or player name):
-  /equip <item>   /unequip <item>   /use   (use right-hand item)   /useitem <item>   /drop [item]
-  /give <player>  give held item/coins.   /show <item>  show it to others.   /bag ...  bag of holding.
-  /pull <player>  /push <player>  drag a fallen/target.
+Items & inventory:
+  /equip <item> [n]             ready an item (n picks an individual numbered item).
+  /unequip <item> | LEFT|RIGHT  store an item / empty that hand.
+  /use [args]                   use your RIGHT-hand item (item-specific, e.g. /use /reflect).
+  /useitem <item> [text]        use a named equipped item; /useitem left … uses a hand; many items
+                                document args via /useitem <item> ?
+  /drop [item|amount]           drop the selected/named item, or that many coins; /drop /mine =
+                                only you can pick it back up.
+  /examine                      examine the item selected in your Inventory window.
+  /name <text>                  set the custom name of the selected individual (<#n>) item; /name
+                                alone clears it.
+  /show [player]                show the selected item to those nearby (everyone sees it).
+  /bag …                        bag-of-holding overflow store: /add, /list, /remove [/exact] <name>.
 
-Trade & money:
-  /buy   /sell   (with a vendor)      /money  show your coins.      /tip <player>  tip a player.
+Movement-ish (act on a nearby person):
+  /pull <player>                swap places with a nearby person; /pull /critter pulls a pet.
+  /push <player>                push a person ahead of you.
 
-Social, karma & sharing:
-  /thank <player>   /curse <player>   raise/lower karma (public).
-  /anonthank <player>   /anoncurse <player>   same, anonymous.
-  /karma   show karma summary.        /share <player>   /unshare <player>   experience sharing.
-  /swear   swear an oath (ceremonial).
+Trade & money (player-to-player):
+  /sell <price> <buyer>         offer the selected inventory item to <buyer> for <price>.
+  /buy <price> <seller>         accept <seller>'s offer.
+  /give <player> <amount>       give coins to a player.
+  /money                        show how many coins you're carrying.
+
+Karma, sharing & social:
+  /thank <person> [reason]      give good karma (anonymous without a reason, named with one).
+  /curse <person> [reason]      give bad karma (anonymous without a reason, named with one).
+  /anonthank <person>           give good karma, always anonymous.
+  /anoncurse <person>           give bad karma, always anonymous.
+  /karma [player]               show your karma, or a player's.
+  /share [player]               share experience; /share /lock <player>, /share /unlock /all.
+  /unshare [player]             stop sharing (everyone, or one), except locked shares.
+  /affiliations [name]          show your (or a player's) groups; /affiliations /quit <org> leaves one.
 
 Info & query:
-  /who [player]   who's online / query one.   /whoclan  clan members online.   /whoclan vs /who.
-  /info <player>  player info.   /examine <target>  examine details.   /show ...   /status  your status.
-  /affiliations   your clans/affiliations.   /karma ...   /money ...
+  /who [person]                 players currently online (start the list at <person>).
+  /whoclan [clan]               clan members online (yours, or a named clan).
+  /info [player]                info about yourself, or another player.
+  /status <text>                publish a status line to external widgets (1 per 10 min);
+                                /status /remove clears yours.
 
 Session, world & meta:
-  /sky   sky/time info.   /news   latest news.   /options   server-side options/prefs.
-  /name <...>  name something.   /pray <text>  message the monitors/GMs.   /depart  leave the world.
-  /boot   disconnect an idle character.   /sleep   go idle.
+  /news                         show the news.
+  /options <opt> <val>          set a preference; /options list, /options ? <opt>.
+  /depart                       (only when fallen) give up and go to Purgatory — traumatic.
+  /boot <player>                send an intrusive Agratis to the temple, or someone out of your home.
+  /tip                          show a random gameplay tip.
+  /swear                        (just try it.)
 
-Reporting & support (to the GMs):
-  /help [command]   /bug <text>   /report <player> <text>   /report ...
+Reporting & support (to Game Masters):
+  /pray <text>                  message all online GMs (out-of-character).
+  /bug <text>                   report a bug or suggestion (prefix a keyword to route it).
+  /report <person> <reason>     lodge a complaint about a player. Don't abuse it.
+  /help [command]               in-game help.
 
 # Output rules
 - Prefer the `cl.*` helpers when one exists (e.g. cl.move, cl.select, cl.equip_num); otherwise
