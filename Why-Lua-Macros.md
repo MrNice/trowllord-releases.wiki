@@ -39,17 +39,17 @@ now a few clean lines of Lua.
 
 The classic language gives you `@text.word[n]` and `@text.letter[n]` and *nothing else*.
 There is no `length`, no `substring`, no `find`, no `replace`, no case conversion. "Does
-this item name contain 'sunstone', ignoring case?" simply can't be expressed — the closest
+this text log string contain 'sunstone', ignoring case?" simply can't be expressed — the closest
 is the comparison operators, whose substring behavior is asymmetric and case-sensitivity
 flips depending on which operator you pick (`>` is case-insensitive, `>=` is
 case-sensitive…). It's a well-known footgun.
 
 ```cl
-// Classic: "does my right-hand item contain sunstone?" — fragile and case-sensitive
+// Classic: "does my forehead item contain sunstone?" — fragile and case-sensitive
 "check"
 {
-  set item @my.right_item
-  if item >= "Sunstone"          // case-SENSITIVE substring test; misses "sunstone"
+  set item @my.forehead
+  if item >= "sunstone"          // case-SENSITIVE substring test; misses "Sunstone"
     "/think yes\r"
   end if
 }
@@ -66,7 +66,7 @@ cl.bind_text("check", function()
 end)
 ```
 
-A harder one — **parse a "give" command** like `give Stinky 50 coins` into pieces. In
+A harder one — **parse a "give" command** like `/give Stinky 50` into pieces. In
 classic you'd chain `.word[0]`, `.word[1]`, `.word[2]`… and hope the spacing is exactly
 right; there's no way to validate that the amount is a number or to rejoin the tail.
 
@@ -120,7 +120,7 @@ local friends = { "Stinky", "Drablak", "Karina" }
 
 cl.bind_text("greet", function()
     for _, name in ipairs(friends) do
-        cl.send("/yell hi " .. name)
+        cl.send("/say Hi " .. name)
     end
 end)
 ```
@@ -184,7 +184,7 @@ end)
 ```
 
 A clean **toggle** — trivial in Lua, genuinely clumsy in classic (you'd juggle a string
-`"on"`/`"off"` and compare it):
+`"on"`/`"off"` and compare it, or use an integer value of 0 and 1):
 
 ```lua
 local sneaking = false
