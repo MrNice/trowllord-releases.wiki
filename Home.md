@@ -17,6 +17,7 @@ that's where you register your `cl.bind_*` / `cl.on_*` / `cl.register` handlers.
 
 - **[[Lua API Cheatsheet]]** — every `cl.*` function on one page.
 - **[[Lua Macro Guide]]** — the same surface with worked examples.
+- **[[Build Macros with AI]]** — a ready-to-paste prompt so an LLM (Claude/ChatGPT/Gemini) can write your macros.
 - **[[Why Lua Macros]]** — classic vs Lua, and what Lua makes easy (strings, arrays, flags, functions).
 - **[[Lua API Changelog]]** — what changed, newest first.
 - **[[Lua API Migration]]** — how to fix macros when a breaking change lands.
