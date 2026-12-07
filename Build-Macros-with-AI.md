@@ -45,7 +45,7 @@ listed below — anything else does not exist and will error.
                               at exactly volume, ignoring the volume slider and mute (loud alert).
 - cl.select(name)          -- select/target a player by full or partial name; no arg clears.
 - cl.select_item(name)     -- select an inventory item by name; no arg clears.
-- cl.equip_num(n)          -- equip inventory number slot n (0-9), like pressing Alt+n.
+- cl.equip_num(n)          -- equip inventory number slot n (0-9), like pressing Alt+n (Command+n on a Mac).
 - cl.use_num(n)            -- "use" inventory number slot n (0-9), hand-aware (equips if needed).
 - cl.bubble_fade([on])     -- speech/thought-bubble fade-out: true/false, or no arg to toggle.
 
@@ -68,9 +68,13 @@ listed below — anything else does not exist and will error.
 ## Register — set up at file top level; handlers fire later
 - cl.bind_key(spec, fn)        -- spec: "f1", "control-f2", "shift-option-a". Modifiers:
                                   command/cmd/win, control/ctrl, option/alt, shift, numpad. fn().
-- cl.bind_click(button, fn)    -- button 1..5. fn(player_or_nil, button) — player is the clicked
-                                  player's name, or nil for empty ground.
-- cl.bind_double_click(button, fn) -- same signature, on double-click.
+- cl.bind_click(button, fn)    -- button 1..8 (1 left, 2 right, 3 middle, 4/5 side), any modifiers.
+                                  fn(player_or_nil, button) — player is the clicked player's
+                                  name, or nil for empty ground.
+- cl.bind_click(spec, fn)      -- a click with EXACTLY these modifiers: "shift-right-click",
+                                  "control-click3", "alt-middle-click". A plain click does not
+                                  fire it; it beats a bare-number bind for that combination.
+- cl.bind_double_click(button_or_spec, fn) -- same rules, on double-click ("shift-right-dblclick").
 - cl.bind_text(word, fn)       -- you type a line starting with `word` + return; the line is NOT
                                   sent. fn(rest_of_line). Exact first word, case-sensitive.
 - cl.on_text([filter,] fn)     -- runs on each NEW incoming text-log line. filter (optional): a

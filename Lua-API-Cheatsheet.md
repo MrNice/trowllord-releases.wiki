@@ -16,7 +16,11 @@ Every function the TrowlLord Lua engine exposes. Everything lives on one global 
 | `cl.play_sound(id [, volume [, bypass]])` | Play CL_Sounds effect `id`. `volume`: `"70%"` string or a number (≤1 ⇒ fraction, else percent); omit for your normal sound volume. `bypass = true` plays at exactly `volume`, ignoring your volume slider **and** the master/background mute — a reliable loud alert. |
 | `cl.select(name)` | Select/target a player by full or partial name. `cl.select()` (no arg) clears it. Local-only `/select` — never sent to the server; sets what `cl.selected_player()` returns. |
 | `cl.select_item(name)` | Select an inventory item by full or partial name. `cl.select_item()` clears it. Local `/selectitem` (also syncs the selection to the server); sets what `cl.selected_item()` returns. |
-| `cl.equip_num(n)` | Equip whatever item is bound to inventory number slot `n` (`0`–`9`), exactly like pressing Alt+`n`. No-op if the slot is empty. |
+| `cl.capture_group()` | Snapshot the exiles on-screen right now and filter the Players roster down to just them (your hunting party). Local `/capture-group` — never sent to the server. |
+| `cl.release_group()` | Drop the captured group and show everyone in the roster again. Local `/release-group`. |
+| `cl.toggle_group()` | Flip the group filter on/off **without** discarding the snapshot, so the next toggle brings the same group back. Local `/toggle-group`. No-op (logs a hint) if nothing is captured. |
+| `cl.reset_group()` | Re-snapshot from scratch — exactly `cl.release_group()` then `cl.capture_group()`. Local `/reset-group`. |
+| `cl.equip_num(n)` | Equip whatever item is bound to inventory number slot `n` (`0`–`9`), exactly like pressing Alt+`n` (Command+`n` on a Mac). No-op if the slot is empty. |
 | `cl.use_num(n)` | "Use" the item in number slot `n` (`0`–`9`) with the inventory **Use** button's smart, hand-aware logic (equips it first if needed). No-op if empty. |
 | `cl.bubble_fade([on])` | Turn speech/thought-bubble fade-out on (`true`) / off (`false`), or **toggle** with no argument. Local `/pref bubblefade`. |
 
@@ -40,15 +44,17 @@ Every function the TrowlLord Lua engine exposes. Everything lives on one global 
 (Case-insensitive; `"left_hand"`/`"right_hand"` and `"both_hands"` also work.)
 
 **Number slots** for `cl.equip_num` / `cl.use_num` / `cl.num_item`: `0`–`9` are the
-inventory Alt+digit assignments from the Inventory pane (the same slots Alt+`n` triggers).
+inventory number-key assignments from the Inventory pane (the slots Alt+`n`, or Command+`n` on a
+Mac, equips).
 
 ## Register — set up at file top level; handlers fire later
 
 | Call | Fires when | Handler signature |
 |---|---|---|
 | `cl.bind_key(spec, fn)` | A hotkey is pressed. `spec` e.g. `"f1"`, `"control-f2"`, `"shift-option-a"`. Modifiers: `command`/`cmd`/`win`, `control`/`ctrl`, `option`/`alt`, `shift`, `numpad`. | `fn()` |
-| `cl.bind_click(button, fn)` | A mouse button (`1`..`5`) is clicked. | `fn(player_or_nil, button)` — `player` is the clicked player's name, or `nil` for empty ground. |
-| `cl.bind_double_click(button, fn)` | A button is double-clicked. | `fn(player_or_nil, button)` |
+| `cl.bind_click(button, fn)` | A mouse button (`1`..`8`: 1 left, 2 right, 3 middle, 4/5 side) is clicked, with any modifiers. | `fn(player_or_nil, button)` — `player` is the clicked player's name, or `nil` for empty ground. |
+| `cl.bind_click(spec, fn)` | A click with **exactly** these modifiers, e.g. `"shift-right-click"`, `"control-click3"`, `"alt-middle-click"`. A plain click does not fire it. Beats a bare-number bind for that combination. | `fn(player_or_nil, button)` |
+| `cl.bind_double_click(button_or_spec, fn)` | A button is double-clicked (number or spec, same rules; e.g. `"shift-right-dblclick"`). | `fn(player_or_nil, button)` |
 | `cl.bind_text(word, fn)` | You type a line starting with `word` and press return. The line is **not** sent. Case-sensitive, exact first word. | `fn(rest_of_line)` — text after the word, trimmed. |
 | `cl.on_text([filter,] fn)` | A new **incoming** text-log line arrives. `filter` (optional): a Lua pattern string, or a table `{ pattern=, category= }`; omit to match every line. **Every** matching handler fires (unlike `bind_text`). | `fn(text, frame, category)` |
 | `cl.register(name, fn)` | Run on demand by name (e.g. gamepad button mapping in the Controller page). | `fn()` |

@@ -125,7 +125,7 @@ cl.frame()               -- current server frame number (5 per second)
 `gloves`, `coat`, `cloak`, `torso`, `waist`, `legs`, `feet`, `hands`.
 
 `cl.num_item(n)` returns `{ name = <string>, equipped = <bool>, right_hand = <bool> }` for the
-inventory Alt+digit slot `n` (`0`–`9`), or `nil` if that slot is empty.
+inventory number slot `n` (`0`–`9`), or `nil` if that slot is empty.
 
 Set the selection from a macro (the counterparts to the readers above):
 
@@ -134,10 +134,11 @@ cl.select(name)          -- select/target a player by full or partial name; no a
 cl.select_item(name)     -- select an inventory item by name; no arg clears
 ```
 
-Number slots (`0`–`9`) are the inventory Alt+digit assignments. Act on them directly:
+Number slots (`0`–`9`) are the inventory number-key assignments (Alt+digit, or Command+digit on a
+Mac). Act on them directly:
 
 ```lua
-cl.equip_num(3)          -- equip slot 3, exactly like pressing Alt+3
+cl.equip_num(3)          -- equip slot 3, exactly like pressing Alt+3 (Command+3 on a Mac)
 cl.use_num(3)            -- "use" slot 3 (hand-aware: equips it first if needed)
 ```
 
@@ -171,22 +172,39 @@ end)
 
 ```lua
 cl.bind_key(spec, fn)            -- spec like "f1", "control-f2", "shift-f5"
-cl.bind_click(button, fn)        -- button is 1..5; the handler gets (player, button)
+cl.bind_click(button, fn)        -- button is 1..8; the handler gets (player, button)
+cl.bind_click(spec, fn)          -- a click with modifiers, e.g. "shift-right-click"
 cl.bind_double_click(button, fn) -- same, but fires on a double-click
 ```
 
 Hotkeys fire on the function keys (and other named keys) with optional modifiers (control /
-shift / option / command).
+shift / option / command; `ctrl`, `alt` and `cmd` also work).
 
 Click handlers receive the clicked player's name (or `nil` if you clicked empty ground) and
-the button number. A double-click fires the single-click handler on the first press and the
-double-click handler on the second — bind both if you want a click and a double-click to do
-different things.
+the button number. Buttons: 1 left, 2 right, 3 middle, 4 and 5 the side buttons. A
+double-click fires the single-click handler on the first press and the double-click handler
+on the second — bind both if you want a click and a double-click to do different things.
+
+A bare button number fires with or without modifiers held. A spec string fires **only** with
+exactly those modifiers: `"shift-right-click"` does nothing on a plain right-click. Spec names:
+`left-click`, `right-click`, `middle-click`, `click1`..`click8`, and the double-click forms
+`left-dblclick`, `right-dblclick`, `middle-dblclick`, `dblclick1`..`dblclick8`. When both
+kinds are bound, the exact spec wins.
 
 Example — right-click (button 2) a player to select them:
 
 ```lua
 cl.bind_click(2, function(player, button)
+    if player then
+        cl.select(player)
+    end
+end)
+```
+
+Example — use Shift+right-click instead, so a stray right-click does nothing:
+
+```lua
+cl.bind_click("shift-right-click", function(player, button)
     if player then
         cl.select(player)
     end
